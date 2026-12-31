@@ -70,7 +70,7 @@ public:
       cfg.freq       = 2500000;
       cfg.pin_sclk   = 14;
       cfg.pin_mosi   = 13;
-      cfg.pin_miso   = 12;
+      cfg.pin_miso = 12;
       cfg.pin_cs     = 33;
       _touch_instance.config(cfg);
       _panel_instance.setTouch(&_touch_instance);
@@ -311,9 +311,9 @@ void showBootSplash() {
 
   tft.setTextDatum(MC_DATUM);
   tft.setTextColor(COL_GREEN, COL_BG);
-  tft.drawString("SPECTRE-RF // HOUND OS", 240, 232, 4);
+  tft.drawString("SPECTRE-RF // HOUND OS", 240, 232, &fonts::Font4);
   tft.setTextColor(COL_RED, COL_BG);
-  tft.drawString("DRONE REMOTE-ID  |  BLE SKIMMER  |  TRACKER GUARD", 240, 260, 2);
+  tft.drawString("DRONE REMOTE-ID  |  BLE SKIMMER  |  TRACKER GUARD", 240, 260, &fonts::Font2);
 
   tft.drawRect(90, 282, 300, 12, COL_GREEN);
   for (int i = 0; i <= 296; i += 8) {
@@ -334,7 +334,7 @@ void drawTopBar() {
 
   tft.setTextDatum(ML_DATUM);
   tft.setTextColor(COL_GREEN, COL_PANEL);
-  tft.drawString("SPECTRE-RF", 36, 14, 2);
+  tft.drawString("SPECTRE-RF", 36, 14, &fonts::Font2);
 
   int drones = 0, skimmers = 0, trackers = 0;
   portENTER_CRITICAL(&targetMux);
@@ -349,7 +349,7 @@ void drawTopBar() {
   snprintf(stats, sizeof(stats), "CH:%02d | UAV:%d SKIM:%d TRK:%d", currentWifiCh, drones, skimmers, trackers);
   tft.setTextDatum(MR_DATUM);
   tft.setTextColor((drones > 0 || skimmers > 0) ? COL_RED : COL_GREEN, COL_PANEL);
-  tft.drawString(stats, 472, 14, 2);
+  tft.drawString(stats, 472, 14, &fonts::Font2);
 }
 
 void drawBottomTabs() {
@@ -366,7 +366,7 @@ void drawBottomTabs() {
     tft.drawRect(x, y, tabW, 38, COL_GREEN_DIM);
     tft.setTextDatum(MC_DATUM);
     tft.setTextColor(fg, bg);
-    tft.drawString(labels[i], x + tabW / 2, y + 19, 2);
+    tft.drawString(labels[i], x + tabW / 2, y + 19, &fonts::Font2);
   }
 }
 
@@ -410,31 +410,31 @@ void drawRadarView() {
 
   tft.setTextDatum(TL_DATUM);
   tft.setTextColor(COL_GREEN, COL_BG);
-  tft.drawString("SCANNER STATUS", 300, 38, 2);
+  tft.drawString("SCANNER STATUS", 300, 38, &fonts::Font2);
   tft.drawFastHLine(300, 56, 170, COL_GRID);
 
   tft.setTextColor(COL_WHITE, COL_BG);
-  tft.drawString("BLE DUTY: 100% MAX", 300, 64, 2);
-  tft.drawString("WIFI HOP: 2.4G CH1-13", 300, 84, 2);
+  tft.drawString("BLE DUTY: 100% MAX", 300, 64, &fonts::Font2);
+  tft.drawString("WIFI HOP: 2.4G CH1-13", 300, 84, &fonts::Font2);
 
   tft.fillTriangle(306, 114, 301, 124, 311, 124, COL_RED);
   tft.setTextColor(COL_RED, COL_BG);
-  tft.drawString("UAV / REMOTE-ID", 320, 112, 2);
+  tft.drawString("UAV / REMOTE-ID", 320, 112, &fonts::Font2);
 
   tft.fillRect(302, 136, 8, 8, COL_RED);
-  tft.drawString("BLE SKIMMER MOD", 320, 134, 2);
+  tft.drawString("BLE SKIMMER MOD", 320, 134, &fonts::Font2);
 
   tft.fillCircle(306, 162, 4, COL_AMBER);
   tft.setTextColor(COL_AMBER, COL_BG);
-  tft.drawString("AIRTAG / TRACKER", 320, 155, 2);
+  tft.drawString("AIRTAG / TRACKER", 320, 155, &fonts::Font2);
 
   tft.drawRect(298, 185, 174, 86, redAlertActive ? COL_RED : COL_GREEN_DIM);
   tft.setTextColor(redAlertActive ? COL_RED : COL_GREEN, COL_BG);
-  tft.drawString(redAlertActive ? "! THREAT DETECTED !" : "PERIMETER CLEAR", 305, 192, 2);
+  tft.drawString(redAlertActive ? "! THREAT DETECTED !" : "PERIMETER CLEAR", 305, 192, &fonts::Font2);
   tft.setTextColor(COL_WHITE, COL_BG);
-  tft.drawString(lastAlertText.substring(0, 21), 305, 216, 2);
+  tft.drawString(lastAlertText.substring(0, 21), 305, 216, &fonts::Font2);
   if (lastAlertText.length() > 21) {
-    tft.drawString(lastAlertText.substring(21, 42), 305, 236, 2);
+    tft.drawString(lastAlertText.substring(21, 42), 305, 236, &fonts::Font2);
   }
 }
 
@@ -443,9 +443,9 @@ void drawFilteredListView(int mode) {
 
   tft.setTextDatum(TL_DATUM);
   tft.setTextColor(COL_GREEN, COL_BG);
-  if (mode == 1) tft.drawString("DETECTED DRONES & REMOTE-ID BEACONS", 12, 36, 2);
-  else if (mode == 2) tft.drawString("SUSPECTED BLE SKIMMERS & TRACKERS", 12, 36, 2);
-  else tft.drawString("ALL TACTICAL RF THREAT LOGS", 12, 36, 2);
+  if (mode == 1) tft.drawString("DETECTED DRONES & REMOTE-ID BEACONS", 12, 36, &fonts::Font2);
+  else if (mode == 2) tft.drawString("SUSPECTED BLE SKIMMERS & TRACKERS", 12, 36, &fonts::Font2);
+  else tft.drawString("ALL TACTICAL RF THREAT LOGS", 12, 36, &fonts::Font2);
   tft.drawFastHLine(12, 55, 456, COL_GREEN_DIM);
 
   int rowY = 62;
@@ -462,14 +462,14 @@ void drawFilteredListView(int mode) {
     tft.fillRect(12, rowY + 2, 6, 24, rowCol);
 
     tft.setTextColor(rowCol, COL_BG);
-    tft.drawString("[" + t.tag + "]", 24, rowY + 6, 2);
+    tft.drawString("[" + t.tag + "]", 24, rowY + 6, &fonts::Font2);
 
     tft.setTextColor(COL_WHITE, COL_BG);
-    tft.drawString(t.name.substring(0, 16) + " (" + t.mac + ")", 145, rowY + 6, 2);
+    tft.drawString(t.name.substring(0, 16) + " (" + t.mac + ")", 145, rowY + 6, &fonts::Font2);
 
     tft.setTextDatum(MR_DATUM);
     tft.setTextColor(COL_GREEN, COL_BG);
-    tft.drawString(String(t.rssi) + "dBm", 462, rowY + 14, 2);
+    tft.drawString(String(t.rssi) + "dBm", 462, rowY + 14, &fonts::Font2);
     tft.setTextDatum(TL_DATUM);
 
     rowY += 31;
@@ -480,7 +480,7 @@ void drawFilteredListView(int mode) {
   if (shown == 0) {
     tft.setTextDatum(MC_DATUM);
     tft.setTextColor(COL_GREEN_DIM, COL_BG);
-    tft.drawString("SCANNING 2.4GHz SPECTRUM... NO TARGETS IN CATEGORY", 240, 160, 2);
+    tft.drawString("SCANNING 2.4GHz SPECTRUM... NO TARGETS IN CATEGORY", 240, 160, &fonts::Font2);
   }
 }
 
