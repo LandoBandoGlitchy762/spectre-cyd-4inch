@@ -5,9 +5,6 @@
 #include <LovyanGFX.hpp>
 #include <vector>
 
-// ============================================================================
-// 1. HOSYOND 4.0" ESP32-32E (ST7796S 320x480 + XPT2046) HARDWARE DRIVER
-// ============================================================================
 class LGFX : public lgfx::LGFX_Device {
   lgfx::Panel_ST7796  _panel_instance;
   lgfx::Bus_SPI       _bus_instance;
@@ -53,7 +50,7 @@ public:
     }
     {
       auto cfg = _light_instance.config();
-      cfg.pin_bl = 27; // Hosyond 4.0" Backlight Pin
+      cfg.pin_bl = 27;
       cfg.invert = false;
       cfg.freq   = 44100;
       cfg.pwm_channel = 7;
@@ -84,21 +81,15 @@ public:
 
 LGFX tft;
 
-// ============================================================================
-// 2. TACTICAL ARMY RADAR PALETTE (GREEN / BLACK / RED)
-// ============================================================================
-#define COL_BG         0x0020  // Deep tactical matte black-green
-#define COL_PANEL      0x0861  // Dark bunker gray-green
-#define COL_GRID       0x0320  // Muted radar grid green
-#define COL_GREEN      0x07E8  // Phosphor Radar Green (#00FF41)
-#define COL_GREEN_DIM  0x03A0  // Dim phosphor trace
-#define COL_RED        0xF844  // Tactical Alert Crimson (#FF1E27)
-#define COL_AMBER      0xFD20  // Warning Amber
-#define COL_WHITE      0xE73C  // HUD Off-White
+#define COL_BG         0x0020
+#define COL_PANEL      0x0861
+#define COL_GRID       0x0320
+#define COL_GREEN      0x07E8
+#define COL_GREEN_DIM  0x03A0
+#define COL_RED        0xF844
+#define COL_AMBER      0xFD20
+#define COL_WHITE      0xE73C
 
-// ============================================================================
-// 3. DETECTION DATA STRUCTURES & SIGNATURES
-// ============================================================================
 enum ThreatType {
   THREAT_DRONE = 0,
   THREAT_SKIMMER = 1,
@@ -119,7 +110,7 @@ struct TargetDevice {
 std::vector<TargetDevice> targets;
 portMUX_TYPE targetMux = portMUX_INITIALIZER_UNLOCKED;
 
-int activeTab = 0; // 0: RADAR, 1: DRONES, 2: SKIMMERS, 3: ALERTS
+int activeTab = 0;
 float sweepAngle = 0.0f;
 uint8_t currentWifiCh = 1;
 unsigned long lastChHop = 0;
@@ -127,21 +118,18 @@ unsigned long lastUiDraw = 0;
 bool redAlertActive = false;
 String lastAlertText = "NO ACTIVE THREATS";
 
-// Known Drone OUIs (DJI, Parrot, Autel, Skydio, Yuneec)
 const char* DRONE_OUIS[] = {
-  "60:60:1F", "34:D2:62", "48:1C:B9", "04:A8:5A", // DJI
-  "90:03:B7", "A0:14:3D", "00:12:1C",             // Parrot
-  "EC:5B:CD", "18:D7:93",                         // Autel
-  "38:1D:14",                                     // Skydio
-  "E0:B6:F5"                                      // Yuneec
+  "60:60:1F", "34:D2:62", "48:1C:B9", "04:A8:5A",
+  "90:03:B7", "A0:14:3D", "00:12:1C",
+  "EC:5B:CD", "18:D7:93",
+  "38:1D:14",
+  "E0:B6:F5"
 };
 
-// Known Skimmer / Serial Bridge BLE Names
 const char* SKIMMER_NAMES[] = {
   "HC-05", "HC-06", "HC-08", "JDY-", "MLT-BT05", "BT04-A", "CC41-A", "AT-09", "RN42"
 };
 
-// Known Skimmer / Serial Module MAC OUIs
 const char* SKIMMER_OUIS[] = {
   "00:14:03", "20:16:07", "98:D3:31", "98:D3:32", "98:D3:41", "98:D3:51", "00:06:66"
 };
@@ -180,9 +168,6 @@ void recordTarget(String mac, String name, String tag, ThreatType type, int rssi
   portEXIT_CRITICAL(&targetMux);
 }
 
-// ============================================================================
-// 4. WIFI PROMISCUOUS DRONE / REMOTE-ID SNIFFER
-// ============================================================================
 void IRAM_ATTR wifiPromiscuousCb(void* buf, wifi_promiscuous_pkt_type_t type) {
   if (type != WIFI_PKT_MGMT) return;
   const wifi_promiscuous_pkt_t* pkt = (wifi_promiscuous_pkt_t*)buf;
@@ -238,9 +223,6 @@ void IRAM_ATTR wifiPromiscuousCb(void* buf, wifi_promiscuous_pkt_type_t type) {
   }
 }
 
-// ============================================================================
-// 5. MAX-SENSITIVITY BLE SKIMMER, DRONE & TRACKER SCANNER
-// ============================================================================
 class SpectreScanCallbacks : public NimBLEAdvertisedDeviceCallbacks {
   void onResult(NimBLEAdvertisedDevice* dev) override {
     String mac = String(dev->getAddress().toString().c_str());
@@ -293,9 +275,6 @@ class SpectreScanCallbacks : public NimBLEAdvertisedDeviceCallbacks {
   }
 };
 
-// ============================================================================
-// 6. CUSTOM TACTICAL HOUND + RADAR EMBLEM SPLASH SCREEN
-// ============================================================================
 void drawTacticalHoundLogo(int cx, int cy) {
   tft.drawCircle(cx, cy, 74, COL_GREEN_DIM);
   tft.drawCircle(cx, cy, 68, COL_GREEN);
@@ -304,23 +283,19 @@ void drawTacticalHoundLogo(int cx, int cy) {
   tft.drawLine(cx, cy - 84, cx, cy - 60, COL_RED);
   tft.drawLine(cx, cy + 60, cx, cy + 84, COL_RED);
 
-  // Left & Right pointed tactical ears
   tft.fillTriangle(cx - 36, cy - 10, cx - 44, cy - 54, cx - 16, cy - 30, COL_GREEN);
   tft.fillTriangle(cx + 36, cy - 10, cx + 44, cy - 54, cx + 16, cy - 30, COL_GREEN);
   tft.fillTriangle(cx - 33, cy - 16, cx - 39, cy - 44, cx - 21, cy - 28, COL_BG);
   tft.fillTriangle(cx + 33, cy - 16, cx + 39, cy - 44, cx + 21, cy - 28, COL_BG);
 
-  // Armored brow & cheekbones
   tft.fillTriangle(cx - 42, cy - 8, cx, cy - 34, cx + 42, cy - 8, COL_GREEN);
   tft.fillTriangle(cx - 42, cy - 8, cx - 26, cy + 28, cx, cy + 12, COL_GREEN);
   tft.fillTriangle(cx + 42, cy - 8, cx + 26, cy + 28, cx, cy + 12, COL_GREEN);
 
-  // Snout & tactical jaw
   tft.fillTriangle(cx - 24, cy + 10, cx + 24, cy + 10, cx, cy + 52, COL_GREEN);
   tft.fillTriangle(cx - 14, cy + 16, cx + 14, cy + 16, cx, cy + 44, COL_BG);
   tft.fillTriangle(cx - 8, cy + 24, cx + 8, cy + 24, cx, cy + 36, COL_RED);
 
-  // Glowing Crimson Predator Eyes
   tft.fillTriangle(cx - 28, cy - 6, cx - 10, cy + 2, cx - 22, cy + 6, COL_RED);
   tft.fillTriangle(cx + 28, cy - 6, cx + 10, cy + 2, cx + 22, cy + 6, COL_RED);
 }
@@ -348,9 +323,6 @@ void showBootSplash() {
   delay(350);
 }
 
-// ============================================================================
-// 7. HUD RENDERING (TOP STATUS, RADAR, TARGET LISTS, BOTTOM TABS)
-// ============================================================================
 void drawTopBar() {
   tft.fillRect(0, 0, 480, 28, COL_PANEL);
   tft.drawFastHLine(0, 28, 480, redAlertActive ? COL_RED : COL_GREEN);
@@ -512,14 +484,11 @@ void drawFilteredListView(int mode) {
   }
 }
 
-// ============================================================================
-// 8. SETUP & MAIN LOOP
-// ============================================================================
 void setup() {
   Serial.begin(115200);
 
   tft.init();
-  tft.setRotation(1); // 480x320 Landscape
+  tft.setRotation(1);
   tft.setBrightness(255);
 
   showBootSplash();
