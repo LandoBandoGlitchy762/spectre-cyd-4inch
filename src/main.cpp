@@ -2,6 +2,7 @@
 #include <WiFi.h>
 #include <esp_wifi.h>
 #include <NimBLEDevice.h>
+#define LGFX_USE_V1
 #include <LovyanGFX.hpp>
 #include <vector>
 
@@ -15,7 +16,7 @@ public:
   LGFX(void) {
     {
       auto cfg = _bus_instance.config();
-      cfg.spi_host = HSPI_HOST;
+      cfg.spi_host = SPI2_HOST;
       cfg.spi_mode = 0;
       cfg.freq_write = 40000000;
       cfg.freq_read  = 20000000;
@@ -66,7 +67,7 @@ public:
       cfg.pin_int    = 36;
       cfg.bus_shared = true;
       cfg.offset_rotation = 0;
-      cfg.spi_host   = HSPI_HOST;
+      cfg.spi_host   = SPI2_HOST;
       cfg.freq       = 2500000;
       cfg.pin_sclk   = 14;
       cfg.pin_mosi   = 13;
