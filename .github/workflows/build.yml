@@ -12,13 +12,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install PlatformIO
-        run: pip install -U platformio
+      - name: Install PlatformIO and Esptool
+        run: pip install -U platformio esptool
       - name: Compile Firmware
         run: pio run
       - name: Merge Binary for Chrome Web Flasher
         run: |
-          ~/.platformio/packages/tool-esptoolpy/esptool.py --chip esp32 merge_bin \
+          python -m esptool --chip esp32 merge_bin \
           -o spectre_cyd_4inch_merged.bin \
           --flash_mode dio --flash_size 4MB \
           0x1000 .pio/build/hosyond_4inch_cyd/bootloader.bin \
