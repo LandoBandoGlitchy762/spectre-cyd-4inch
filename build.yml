@@ -1,0 +1,31 @@
+name: Build 4-Inch CYD Firmware
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install PlatformIO
+        run: pip install -U platformio
+      - name: Compile Firmware
+        run: pio run
+      - name: Merge Binary for Chrome Web Flasher
+        run: |
+          ~/.platformio/packages/tool-esptoolpy/esptool.py --chip esp32 merge_bin \
+          -o spectre_cyd_4inch_merged.bin \
+          --flash_mode dio --flash_size 4MB \
+          0x1000 .pio/build/hosyond_4inch_cyd/bootloader.bin \
+          0x8000 .pio/build/hosyond_4inch_cyd/partitions.bin \
+          0x10000 .pio/build/hosyond_4inch_cyd/firmware.bin
+      - name: Upload Ready-to-Flash .bin
+        uses: actions/upload-artifact@v4
+        with:
+          name: spectre-cyd-4inch-firmware
+          path: spectre_cyd_4inch_merged.bin
